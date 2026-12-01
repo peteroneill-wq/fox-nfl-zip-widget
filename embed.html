@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NFL games in your area — FOX One</title>
+<style>html,body{margin:0;padding:0;background:transparent}</style>
+</head>
+<body>
+<!--
+  Iframe wrapper for CMSs that strip <script>. Query params: zip, week (two|auto|current|next), sample=1, proxy=<url>, layout=compact|full|rail
+  Two modes:
+   • No parent cooperation (plain fixed-height iframe): "compact" stacked layout; results scroll inside the frame (visible scrollbar + "N more games ↓" cue) if they overflow.
+   • Parent pings us (the snippet's inline onload handler): switch to the "full" layout and post our content height
+     so the parent can resize the iframe to fit exactly.
+-->
+<div id="mount"></div>
+<script src="fox-nfl-zip-widget.js"></script>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var fe = null; try { fe = window.frameElement; } catch (e) {} // same-origin (srcdoc) embeds can size their own iframe
+    var el = document.createElement('fox-nfl-zip-widget');
+    if (q.get('zip')) el.setAttribute('data-default-zip', q.get('zip'));
+    if (q.get('week')) el.setAttribute('data-week', q.get('week'));
+    if (q.get('sample') === '1') el.setAttribute('data-sample', '1');
+    if (q.get('sampleGames')) el.setAttribute('data-sample-games', q.get('sampleGames')); // demo/testing: N sample games
+    if (q.get('proxy')) el.setAttribute('data-proxy-url', q.get('proxy'));
+    // Live data comes straight from FOX's CORS-open web APIs by default, so this page only needs static hosting.
+    el.setAttribute('data-source', q.get('source') || 'direct');
+    el.setAttribute('data-layout', q.get('layout') || 'compact');
+    // Until the parent proves it can resize us, keep everything inside the iframe viewport: results scroll with a visible
+    // scrollbar and an 'N more games' cue. Removed as soon as the parent pings (auto-resize), so nothing ever scrolls inside.
+    if (fe) { if (!q.get('layout')) el.setAttribute('data-layout', 'full'); }
+    else if (!q.get('fit') || q.get('fit') === 'viewport') el.setAttribute('data-fit', 'viewport');
+    document.getElementById('mount').appendChild(el);
+
+    var parentListening = false, last = 0;
+    function height() { return Math.ceil(el.getBoundingClientRect().height); }
+    function post(force) {
+      var h = height();
+      if (fe) { try { fe.style.height = h + 'px'; } catch (e) {} }
+      if (force || h !== last) { last = h; try { parent.postMessage({ type: 'fox-nfl-zip-widget:height', height: h }, '*'); } catch (e) {} }
+    }
+    new ResizeObserver(function () { post(false); }).observe(el);
+    window.addEventListener('message', function (e) {
+      if (e.source !== parent || !e.data || e.data.type !== 'fox-nfl-zip-widget:ping') return;
+      if (!parentListening) { parentListening = true; el.removeAttribute('data-fit'); if (!q.get('layout')) el.setAttribute('data-layout', 'full'); }
+      post(true);
+    });
+  })();
+</script>
+</body>
+</html>

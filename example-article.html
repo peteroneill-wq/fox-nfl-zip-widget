@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 13 NFL viewing guide: which games are on in your area | FOX Sports (prototype)</title>
+<style>
+  /* Deliberately aggressive "host page" CSS to prove the widget's Shadow DOM isolates it. */
+  *{box-sizing:border-box} body{margin:0;font-family:Georgia,"Times New Roman",serif;color:#1a1a1a;background:#f4f5f7}
+  a{color:#c00} button{background:hotpink!important} input{border:5px dotted lime}
+  .topbar{background:#000;color:#fff;font:900 14px/1 Helvetica,Arial,sans-serif;letter-spacing:.06em;display:flex;align-items:center;gap:24px;padding:0 24px;height:56px}
+  .logo{font-size:22px;letter-spacing:-.02em}.logo span{color:#3d8bff}
+  .topbar nav{display:flex;gap:18px;font-size:12px;color:#c9ccd1;text-transform:uppercase}
+  main{max-width:1080px;margin:0 auto;padding:28px 20px;min-width:0;display:grid;grid-template-columns:minmax(0,680px) 300px;gap:40px}
+  @media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}.rail{display:none}}
+  article{background:#fff;padding:28px 32px;border-radius:4px}
+  @media (max-width:520px){article{padding:18px 14px} main{padding:12px 8px}}
+  .kicker{font:800 12px Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#0047bb}
+  h1{font:900 34px/1.08 Helvetica,Arial,sans-serif;margin:8px 0 12px;letter-spacing:-.01em}
+  .byline{font:13px Helvetica,Arial,sans-serif;color:#666;margin-bottom:20px}
+  p{font-size:18px;line-height:1.6}
+  .embed{margin:28px 0}
+  .snippet{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#0b0b0b;color:#e6e6e6;padding:14px;border-radius:4px;overflow:auto;white-space:pre}
+  .note{font:13px Helvetica,Arial,sans-serif;color:#555;background:#eef3ff;border-left:4px solid #0047bb;padding:10px 12px}
+  .rail .ad{height:250px;background:repeating-linear-gradient(45deg,#e9ebee,#e9ebee 10px,#f2f3f5 10px,#f2f3f5 20px);display:grid;place-items:center;font:12px Helvetica,Arial,sans-serif;color:#888}
+  h3{font:900 18px Helvetica,Arial,sans-serif;text-transform:uppercase}
+  iframe.fox-nfl{width:100%;border:0;display:block}
+</style>
+</head>
+<body>
+  <div class="topbar"><div class="logo">FOX <span>SPORTS</span></div><nav><span>NFL</span><span>CFB</span><span>NBA</span><span>Scores</span><span>Watch</span></nav></div>
+  <main>
+    <article>
+      <div class="kicker">NFL · Viewing guide</div>
+      <h1>Which NFL games can you watch this weekend? Check your local FOX market</h1>
+      <div class="byline">By FOX Sports Staff · Prototype article for embed testing</div>
+      <p>The NFL on FOX is regional: depending on where you live, your local FOX station may carry a different game in the early or late window. Enter your ZIP below to see exactly which games are on FOX in your area over the next two weekends, with live scores once they kick off.</p>
+
+      <!-- ===== AUTHOR SNIPPET (script + custom element) ===== -->
+      <div class="embed">
+        <script src="/fox-nfl-zip-widget.js" async></script>
+        <fox-nfl-zip-widget data-proxy-url=""></fox-nfl-zip-widget>
+      </div>
+      <!-- ===== /AUTHOR SNIPPET ===== -->
+
+      <p>Every game listed streams on FOX One. Tap a game to jump straight to its page on FOX One. Doubleheader windows and late-season flex scheduling can shift listings, so check back closer to kickoff.</p>
+
+      <h3>Embed this widget</h3>
+      <p class="note">Paste <strong>one</strong> of these into the article body (HTML/embed block). On foxsports.com stories (raw-html block) use the <strong>iframe</strong> version: it resizes itself to fit (compact before a ZIP is entered, full height with results).</p>
+      <div class="snippet" id="snip-script"></div>
+      <p style="font-size:14px;font-family:Helvetica,Arial,sans-serif;margin:14px 0 6px"><strong>Iframe fallback</strong> (no scripts required):</p>
+      <div class="snippet" id="snip-iframe"></div>
+    </article>
+    <aside class="rail"><div class="ad">Ad slot 300×250</div></aside>
+  </main>
+  <script>
+    // Show the exact snippet with this server's host filled in.
+    var host = location.origin;
+    document.querySelector('fox-nfl-zip-widget').setAttribute('data-proxy-url', host);
+    document.getElementById('snip-script').textContent =
+      '<script src="' + host + '/fox-nfl-zip-widget.js" async><\/script>\n' +
+      '<fox-nfl-zip-widget data-proxy-url="' + host + '"></fox-nfl-zip-widget>';
+    document.getElementById('snip-iframe').textContent = '<iframe src="' + host + '/embed.html" title="NFL games in your area" style="width:100%;height:780px;border:0;display:block" onload="var f=this;if(!f.dataset.fnzw){f.dataset.fnzw=\'1\';window.addEventListener(\'message\',function(e){if(e.source===f.contentWindow&&e.data&&e.data.type===\'fox-nfl-zip-widget:height\'){f.style.height=e.data.height+\'px\'}})}f.contentWindow.postMessage({type:\'fox-nfl-zip-widget:ping\'},\'*\')"></iframe>';
+  </script>
+</body>
+</html>
