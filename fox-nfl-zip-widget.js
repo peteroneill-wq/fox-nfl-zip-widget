@@ -253,7 +253,11 @@
       if (r.zip_code !== zip || (cby !== null && cby !== 'de_zipcode')) { var nf = new Error("We couldn't find ZIP " + zip + '.'); nf.notFound = true; throw nf; }
       var dma = String(r.metro_code);
       var hdrs = { 'x-fox-apikey': DIRECT.foxApiKey, 'x-fox-dma': dma, 'x-fox-zipcode': zip, 'x-fox-client': 'app_version:' + DIRECT.appVersion + ';os:web;os_version:;platform:web', 'x-fox-client-app-version': DIRECT.appVersion };
-      var url = DIRECT.papi + '/product/user/container/v1/live-fav-geo-um/detail/' + DIRECT.container + '?context_id=' + encodeURIComponent('football/nfl/league/1') + '&context_type=league&page=1&size=50';
+      var url = DIRECT.papi + '/product/user/container/v1/live-fav-geo-um/detail/' + DIRECT.container + '?context_id=' + encodeURIComponent('football/nfl/league/1') + '&context_type=league&page=1&size=50' +
+        // PAPI filters by the X-Fox-DMA header but answers "Cache-Control: max-age=300, public" with no "Vary: X-Fox-DMA",
+        // so browsers cache it by URL alone and would hand the first market's schedule to every later ZIP for 5 minutes.
+        // Putting the DMA in the URL gives each market its own cache entry (the API ignores the extra param).
+        '&dma=' + encodeURIComponent(dma);
       return dget(url, hdrs, 60e3, 'papi').then(function (pj) {
         if (pj && pj.status === false) throw new Error('papi error');
         var items = (pj && pj.data && pj.data.items || []).filter(function (e) { return e.type === 'EVENT' && e.league && e.league.entity_id === 'football/nfl/league/1'; });
